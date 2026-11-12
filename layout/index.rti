@@ -1,12 +1,12 @@
 <!rti>
 <train-index railway="kalkbreite.com" version="1">
-	<train name="ir-75">
+	<train name="trtr-zuckerrueben">
 		<head section="stem-body.northbound.fiddle-yard-east.kalkbreite.com" offset="100" reversed="false" />
 
-		<railcar name="taurus-railjet-1116-230-4" length="19.14" max-deceleration="2.3" max-speed="320">
+		<railcar name="irsi-re421-1" length="19.14" max-deceleration="2.3" max-speed="320">
 			<traction max-acceleration="1.3" max-speed=290" />
 
-			<controller device="dcc-ex-mainline" channel="3" />
+			<controller device="etherrail-dcc-basestation-ad53e2a0ed30" channel="3" />
 
 			<coupler side="tail" type="fpc" backlash="0.25" />
 
@@ -24,7 +24,7 @@
 			<traction max-acceleration="1" max-speed="120" />
 			<traction max-acceleration="1" max-speed="120" />
 
-			<controller device="dcc-ex-mainline" channel="4" />
+			<controller device="etherrail-dcc-basestation-ad53e2a0ed30" channel="4" />
 
 			<coupler side="head" type="fpc" backlash="0.25" />
 			<coupler side="tail" type="fpc" backlash="0.25" />
@@ -47,7 +47,7 @@
 		<railcar name="rabe-526-658" length="77.1" max-deceleration="0.9" max-speed="120">
 			<traction max-acceleration="1" max-speed="120" />
 
-			<controller device="dcc-ex-mainline" channel="6" />
+			<controller device="etherrail-dcc-basestation-ad53e2a0ed30" channel="6" />
 
 			<coupler side="head" type="sfb" backlash="0" />
 			<coupler side="tail" type="sfb" backlash="0" />
@@ -60,7 +60,7 @@
 		<railcar name="am843-7102" length="15.2" max-deceleration="0.9" max-speed="80">
 			<traction max-acceleration="1" max-speed="80" />
 
-			<controller device="dcc-ex-mainline" channel="10" />
+			<controller device="etherrail-dcc-basestation-ad53e2a0ed30" channel="10" />
 
 			<coupler side="head" type="fpc" backlash="0.25" />
 			<coupler side="tail" type="fpc" backlash="0.25" />
@@ -73,7 +73,7 @@
 		<railcar name="am843-7104" length="15.2" max-deceleration="0.9" max-speed="80">
 			<traction max-acceleration="1" max-speed="80" />
 
-			<controller device="dcc-ex-mainline" channel="31" />
+			<controller device="etherrail-dcc-basestation-ad53e2a0ed30" channel="31" />
 
 			<coupler side="head" type="fpc" backlash="0.25" />
 			<coupler side="tail" type="fpc" backlash="0.25" />
@@ -86,7 +86,7 @@
 		<railcar name="br185-ruth" length="77.1" max-deceleration="0.9" max-speed="120">
 			<traction max-acceleration="1" max-speed="120" />
 
-			<controller device="dcc-ex-mainline" channel="14" />
+			<controller device="etherrail-dcc-basestation-ad53e2a0ed30" channel="14" />
 
 			<coupler side="head" type="sfb" backlash="0" />
 			<coupler side="tail" type="sfb" backlash="0" />
@@ -99,7 +99,7 @@
 		<railcar name="ae477" length="77.1" max-deceleration="0.9" max-speed="120">
 			<traction max-acceleration="1" max-speed="120" />
 
-			<controller device="dcc-ex-mainline" channel="9" />
+			<controller device="etherrail-dcc-basestation-ad53e2a0ed30" channel="9" />
 
 			<coupler side="head" type="sfb" backlash="0" />
 			<coupler side="tail" type="sfb" backlash="0" />

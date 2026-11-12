@@ -10,6 +10,7 @@ import { MaintenanceSummaryModel } from "../maintenace/maintenace";
 import { RailcarComissionViewModel, RailcarWithdrawalViewModel } from "./storage";
 import { RailcarCargoLoadViewModel } from "./cargo";
 import { TractionViewModel } from "./traction";
+import { RailcarActionViewModel } from "./action";
 
 export class RailcarSummaryModel extends ViewModel<Railcar> {
 	id;
@@ -55,4 +56,5 @@ export class RailcarViewModel extends RailcarSummaryModel {
 	cargoLoads: RailcarCargoLoadViewModel[];
 
 	tractionActors: TractionViewModel[];
+	actions: RailcarActionViewModel[];
 }

@@ -831,9 +831,6 @@
 					<track length="564.978">
 						<positioners>
 							<point offset="5" device="etherrail-ir-pointer-024d42505032" channel="any" responder="infrared:cover" />
-
-							<point offset="89" device="etherrail-ir-pointer-02eda750534b" channel="any" responder="infrared:cover" />
-							<point offset="169" device="etherrail-ir-pointer-020aeb50534b" channel="any" responder="infrared:cover" />
 						</positioners>
 					</track>
 				</tracks>

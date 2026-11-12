@@ -26,6 +26,7 @@ import { ChainRestorer } from "./chain/restore";
 import { Layout } from "@packtrack/layout";
 import { LayoutLoader } from "./chain/layout";
 import { registerExportInterface } from "./chain/export";
+import { registerTrainIndexInterface } from "./chain/train-index";
 import { SearchManager } from "./search/term";
 import { registerSearchTopics } from "./search/topics";
 
@@ -95,6 +96,7 @@ export class Application {
 		registerScanInterface(server, database);
 		registerMonitorRelay(server);
 		registerExportInterface(server);
+		registerTrainIndexInterface(server, database);
 
 		if (streamCameras) {
 			await LiveStreamer.start();
