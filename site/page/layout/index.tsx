@@ -5,10 +5,10 @@ import { LayoutComponent } from "../shared/layout";
 import { legendItemColor } from "./index.style";
 import { primaryColor } from "../index.style";
 import { CollisionIncidentViewModel, DecouplingIncidentViewModel, DerailingIncidentViewModel, IncidentService, LastTrainHeadPositionViewModel, PowerLossIncidentViewModel, TrainService, TrainViewModel } from "../managed/services";
-import { LayoutMarker } from "../shared/layout/marker";
+import { LayoutLine } from "../shared/layout/line";
 import { findMessageType, Message, MonitorTrainSpeedPermitMessage, TypedMessage } from "@packtrack/protocol";
 import { LayoutTrainListComponent } from "./trains";
-import { Snapshot, TrainChain, Train } from "@packtrack/train";
+import { Snapshot, TrainChain } from "@packtrack/train";
 import { Incident, incidentColor, positionerColor, trainOccupiedColor } from "./layout.style";
 import { ColorValue, hex, hsl, percentage, turn } from "@acryps/style";
 
@@ -19,7 +19,7 @@ export class LayoutPage extends Component {
 	chain: TrainChain;
 
 	renderer = new LayoutComponent();
-	trainMarkers = new Map<Train, LayoutMarker>();
+	trainMarkers = new Map<string, LayoutLine>();
 
 	socket: WebSocket;
 
@@ -28,6 +28,28 @@ export class LayoutPage extends Component {
 
 	async onload() {
 		this.layout = await LayoutLoader.load();
+
+		// show every known train at its last reported position, even if it is not currently being tracked live
+		// the renderer may not have loaded the layout itself yet, so sections are resolved against our own copy
+		for (let position of await new TrainService().getLastTrainPositions()) {
+			const section = this.layout.allDistricts
+				.flatMap(district => district.sections)
+				.find(section => section.domainName == position.section);
+
+			if (!section) {
+				continue;
+			}
+
+			const head = new SectionPosition(section, position.offset, position.reversed);
+			let tail = head;
+
+			// advance may extend beyond rail end, fall back to the head
+			try {
+				tail = head.advance(-position.coupledLength);
+			} catch {}
+
+			this.showTrain(position.trainIdentifier, position.label ?? position.trainIdentifier, head, tail);
+		}
 
 		this.socket = new WebSocket(`${location.protocol.replace('http', 'ws')}//${location.host}/monitor/listen`);
 
@@ -39,7 +61,7 @@ export class LayoutPage extends Component {
 			this.chain.dump();
 
 			for (let train of this.chain.trains) {
-				this.trainMarkers.set(train, this.renderer.mark(trainOccupiedColor, train.head.nominal, train.tail.nominal));
+				this.showTrain(train.identifier, train.identifier, train.head.nominal, train.tail.nominal);
 			}
 
 			this.socket.onmessage = async event => {
@@ -73,15 +95,28 @@ export class LayoutPage extends Component {
 		router.set(MonitorTrainSpeedPermitMessage, message => {
 			const train = this.chain.trains.find(train => train.identifier == message.headers.train);
 
-			this.trainMarkers.get(train).move(train.head.nominal, train.tail.nominal);
-
 			train.permit(
 				+message.headers.speed,
 				new Date(message.headers.issued as string)
 			);
+
+			this.showTrain(train.identifier, train.identifier, train.head.nominal, train.tail.nominal);
 		});
 
 		return router;
+	}
+
+	// shows or moves the marker for a train, identified by its identifier, so trains known from
+	// both the last reported position and the live monitor feed share the same marker
+	showTrain(identifier: string, label: string, head: SectionPosition, tail: SectionPosition) {
+		if (this.trainMarkers.has(identifier)) {
+			this.trainMarkers.get(identifier).move(head, tail);
+		} else {
+			const line = this.renderer.line(trainOccupiedColor, head, tail, label);
+			line.onClick = () => this.navigate(`/train/${identifier}`);
+
+			this.trainMarkers.set(identifier, line);
+		}
 	}
 
 	breadcrumb = 'Layout';
@@ -126,13 +161,13 @@ export class LayoutPage extends Component {
 			for (let district of this.layout.allDistricts) {
 				for (let section of district.sections) {
 					if (section.powerDistrict) {
-						const marker = this.renderer.mark(
+						const line = this.renderer.line(
 							this.powerDistricts.get(section.powerDistrict) ?? hex('f0f'),
 							new SectionPosition(section, 0, false),
 							new SectionPosition(section, section.length, false)
 						);
 
-						marker.onClick = () => this.navigate(`section/${section.domainName}`);
+						line.onClick = () => this.navigate(`section/${section.domainName}`);
 					}
 				}
 			}

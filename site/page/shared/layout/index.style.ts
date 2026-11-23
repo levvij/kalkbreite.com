@@ -1,4 +1,4 @@
-import { attribute, child, descendant, fill, height, hex, hover, maxHeight, padding, percentage, pointerEvents, px, rem, stroke, strokeLinecap, strokeLinejoin, strokeWidth, vectorEffect, vh, width } from "@acryps/style";
+import { attribute, child, descendant, fill, fontSize, height, hex, hover, maxHeight, padding, percentage, pointerEvents, px, rem, stroke, strokeLinecap, strokeLinejoin, strokeWidth, userSelect, vectorEffect, vh, width } from "@acryps/style";
 import { boxed } from "../../shared/boxed";
 import { pageColor, pageContrastColor, pageSpacing, primaryColor } from "../../index.style";
 import { clickable } from "../interaction";
@@ -43,6 +43,15 @@ export const layoutStyle = () => child('ui-layout') (
 				attribute('ui-marker') (
 					strokeWidth(px(0.225))
 				),
+			),
+
+			child('text') (
+				attribute('ui-label') (
+					fontSize(px(0.3)),
+
+					pointerEvents('none'),
+					userSelect('none')
+				)
 			)
 		),
 
@@ -51,7 +60,7 @@ export const layoutStyle = () => child('ui-layout') (
 			height(px(1)),
 
 			fill('transparent'),
-			stroke(hex('ccc8')),
+			stroke(hex('ccc4')),
 			strokeWidth(px(1)),
 			vectorEffect('non-scaling-stroke')
 		)

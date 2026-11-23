@@ -3,6 +3,11 @@ export enum RailcarDirection {
 	reverse = "reverse"
 }
 
+export enum RailcarActionActivation {
+	single = "single",
+	toggle = "toggle"
+}
+
 export class CaptureViewModel {
 	bufferAnchorOffset: number;
 	captured: Date;
@@ -415,6 +420,29 @@ export class UicLocaleViewModel {
 		const item = new UicLocaleViewModel();
 		raw.id === undefined || (item.id = raw.id === null ? null : `${raw.id}`)
 		raw.name === undefined || (item.name = raw.name === null ? null : `${raw.name}`)
+		
+		return item;
+	}
+}
+
+export class RailcarActionViewModel {
+	action: string;
+	activation: RailcarActionActivation;
+	dccFunctionNumber: number;
+	detail: string;
+	id: string;
+	name: string;
+	orderIndex: number;
+
+	private static $build(raw) {
+		const item = new RailcarActionViewModel();
+		raw.action === undefined || (item.action = raw.action === null ? null : `${raw.action}`)
+		raw.activation === undefined || (item.activation = raw.activation)
+		raw.dccFunctionNumber === undefined || (item.dccFunctionNumber = raw.dccFunctionNumber === null ? null : +raw.dccFunctionNumber)
+		raw.detail === undefined || (item.detail = raw.detail === null ? null : `${raw.detail}`)
+		raw.id === undefined || (item.id = raw.id === null ? null : `${raw.id}`)
+		raw.name === undefined || (item.name = raw.name === null ? null : `${raw.name}`)
+		raw.orderIndex === undefined || (item.orderIndex = raw.orderIndex === null ? null : +raw.orderIndex)
 		
 		return item;
 	}
@@ -1005,6 +1033,7 @@ export class RailcarViewModel {
 	model: RailcarModelViewModel;
 	operator: CompanySummaryModel;
 	owner: CompanySummaryModel;
+	actions: RailcarActionViewModel[];
 	captures: CaptureViewModel[];
 	cargoLoads: RailcarCargoLoadViewModel[];
 	comissions: RailcarComissionViewModel[];
@@ -1028,6 +1057,7 @@ export class RailcarViewModel {
 		raw.model === undefined || (item.model = raw.model ? RailcarModelViewModel["$build"](raw.model) : null)
 		raw.operator === undefined || (item.operator = raw.operator ? CompanySummaryModel["$build"](raw.operator) : null)
 		raw.owner === undefined || (item.owner = raw.owner ? CompanySummaryModel["$build"](raw.owner) : null)
+		raw.actions === undefined || (item.actions = raw.actions ? raw.actions.map(i => RailcarActionViewModel["$build"](i)) : null)
 		raw.captures === undefined || (item.captures = raw.captures ? raw.captures.map(i => CaptureViewModel["$build"](i)) : null)
 		raw.cargoLoads === undefined || (item.cargoLoads = raw.cargoLoads ? raw.cargoLoads.map(i => RailcarCargoLoadViewModel["$build"](i)) : null)
 		raw.comissions === undefined || (item.comissions = raw.comissions ? raw.comissions.map(i => RailcarComissionViewModel["$build"](i)) : null)

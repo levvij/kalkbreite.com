@@ -86,6 +86,7 @@ import { CargoSlotViewModel } from "./../model/cargo";
 import { CargoFixtureSummaryModel } from "./../model/cargo";
 import { CargoLoadTypeViewModel } from "./../model/cargo";
 import { UicLocaleViewModel } from "./../model/uic-identifier";
+import { RailcarActionViewModel } from "./../railcar/action";
 import { RailcarCargoLoadViewModel } from "./../railcar/cargo";
 import { CouplerViewModel } from "./../railcar/coupler";
 import { RailcarModelDrawingSummaryModel } from "./../railcar/model";
@@ -111,6 +112,7 @@ import { CargoSlot } from "./../managed/database";
 import { CargoFixture } from "./../managed/database";
 import { UicIdentifierClass } from "./../managed/database";
 import { UicLocale } from "./../managed/database";
+import { RailcarAction } from "./../managed/database";
 import { CouplerType } from "./../managed/database";
 import { RailcarModel } from "./../managed/database";
 import { RailcarModelDrawing } from "./../managed/database";
@@ -2635,6 +2637,88 @@ ViewModel.mappings = {
 			return model;
 		}
 	},
+	[RailcarActionViewModel.name]: class ComposedRailcarActionViewModel extends RailcarActionViewModel {
+		async map() {
+			return {
+				action: this.$$model.action,
+				activation: this.$$model.activation,
+				dccFunctionNumber: this.$$model.dccFunctionNumber,
+				detail: this.$$model.detail,
+				id: this.$$model.id,
+				name: this.$$model.name,
+				orderIndex: this.$$model.orderIndex
+			}
+		};
+
+		static get items() {
+			return this.getPrefetchingProperties(ViewModel.maximumPrefetchingRecursionDepth, []);
+		}
+
+		static getPrefetchingProperties(level: number, parents: string[]) {
+			let repeats = false;
+
+			for (let size = 1; size <= parents.length / 2; size++) {
+				if (!repeats) {
+					for (let index = 0; index < parents.length; index++) {
+						if (parents[parents.length - 1 - index] == parents[parents.length - 1 - index - size]) {
+							repeats = true;
+						}
+					}
+				}
+			}
+
+			if (repeats) {
+				level--;
+			}
+
+			if (!level) {
+				return {};
+			}
+
+			return {
+				action: true,
+				activation: true,
+				dccFunctionNumber: true,
+				detail: true,
+				id: true,
+				name: true,
+				orderIndex: true
+			};
+		};
+
+		static toViewModel(data) {
+			const item = new RailcarActionViewModel(null);
+			"action" in data && (item.action = data.action === null ? null : `${data.action}`);
+			"activation" in data && (item.activation = data.activation === null ? null : data.activation);
+			"dccFunctionNumber" in data && (item.dccFunctionNumber = data.dccFunctionNumber === null ? null : +data.dccFunctionNumber);
+			"detail" in data && (item.detail = data.detail === null ? null : `${data.detail}`);
+			"id" in data && (item.id = data.id === null ? null : `${data.id}`);
+			"name" in data && (item.name = data.name === null ? null : `${data.name}`);
+			"orderIndex" in data && (item.orderIndex = data.orderIndex === null ? null : +data.orderIndex);
+
+			return item;
+		}
+
+		static async toModel(viewModel: RailcarActionViewModel) {
+			let model: RailcarAction;
+
+			if (viewModel.id) {
+				model = await ViewModel.globalFetchingContext.findSet(RailcarAction).find(viewModel.id)
+			} else {
+				model = new RailcarAction();
+			}
+
+			"action" in viewModel && (model.action = viewModel.action === null ? null : `${viewModel.action}`);
+			"activation" in viewModel && (model.activation = viewModel.activation === null ? null : viewModel.activation);
+			"dccFunctionNumber" in viewModel && (model.dccFunctionNumber = viewModel.dccFunctionNumber === null ? null : +viewModel.dccFunctionNumber);
+			"detail" in viewModel && (model.detail = viewModel.detail === null ? null : `${viewModel.detail}`);
+			"id" in viewModel && (model.id = viewModel.id === null ? null : `${viewModel.id}`);
+			"name" in viewModel && (model.name = viewModel.name === null ? null : `${viewModel.name}`);
+			"orderIndex" in viewModel && (model.orderIndex = viewModel.orderIndex === null ? null : +viewModel.orderIndex);
+
+			return model;
+		}
+	},
 	[RailcarCargoLoadViewModel.name]: class ComposedRailcarCargoLoadViewModel extends RailcarCargoLoadViewModel {
 		async map() {
 			return {
@@ -4985,6 +5069,7 @@ ViewModel.mappings = {
 				model: new RailcarModelViewModel(await BaseServer.unwrap(this.$$model.model)),
 				operator: new CompanySummaryModel(await BaseServer.unwrap(this.$$model.operator)),
 				owner: new CompanySummaryModel(await BaseServer.unwrap(this.$$model.owner)),
+				actions: (await this.$$model.actions.includeTree(ViewModel.mappings[RailcarActionViewModel.name].items).toArray()).map(item => new RailcarActionViewModel(item)),
 				captures: (await this.$$model.captures.includeTree(ViewModel.mappings[CaptureViewModel.name].items).toArray()).map(item => new CaptureViewModel(item)),
 				cargoLoads: (await this.$$model.cargoLoads.includeTree(ViewModel.mappings[RailcarCargoLoadViewModel.name].items).toArray()).map(item => new RailcarCargoLoadViewModel(item)),
 				comissions: (await this.$$model.comissions.includeTree(ViewModel.mappings[RailcarComissionViewModel.name].items).toArray()).map(item => new RailcarComissionViewModel(item)),
@@ -5059,6 +5144,12 @@ ViewModel.mappings = {
 						[...parents, "owner-RailcarViewModel"]
 					);
 				},
+				get actions() {
+					return ViewModel.mappings[RailcarActionViewModel.name].getPrefetchingProperties(
+						level,
+						[...parents, "actions-RailcarViewModel"]
+					);
+				},
 				get captures() {
 					return ViewModel.mappings[CaptureViewModel.name].getPrefetchingProperties(
 						level,
@@ -5129,6 +5220,7 @@ ViewModel.mappings = {
 			"model" in data && (item.model = data.model && ViewModel.mappings[RailcarModelViewModel.name].toViewModel(data.model));
 			"operator" in data && (item.operator = data.operator && ViewModel.mappings[CompanySummaryModel.name].toViewModel(data.operator));
 			"owner" in data && (item.owner = data.owner && ViewModel.mappings[CompanySummaryModel.name].toViewModel(data.owner));
+			"actions" in data && (item.actions = data.actions && [...data.actions].map(i => ViewModel.mappings[RailcarActionViewModel.name].toViewModel(i)));
 			"captures" in data && (item.captures = data.captures && [...data.captures].map(i => ViewModel.mappings[CaptureViewModel.name].toViewModel(i)));
 			"cargoLoads" in data && (item.cargoLoads = data.cargoLoads && [...data.cargoLoads].map(i => ViewModel.mappings[RailcarCargoLoadViewModel.name].toViewModel(i)));
 			"comissions" in data && (item.comissions = data.comissions && [...data.comissions].map(i => ViewModel.mappings[RailcarComissionViewModel.name].toViewModel(i)));
@@ -5162,6 +5254,7 @@ ViewModel.mappings = {
 			"model" in viewModel && (model.model.id = viewModel.model ? viewModel.model.id : null);
 			"operator" in viewModel && (model.operator.id = viewModel.operator ? viewModel.operator.id : null);
 			"owner" in viewModel && (model.owner.id = viewModel.owner ? viewModel.owner.id : null);
+			"actions" in viewModel && (null);
 			"captures" in viewModel && (null);
 			"cargoLoads" in viewModel && (null);
 			"comissions" in viewModel && (null);

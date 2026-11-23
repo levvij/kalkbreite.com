@@ -26,7 +26,7 @@ export class PowerDistrictPage extends Component {
 		for (let district of this.parent.layout.allDistricts) {
 			for (let section of district.sections) {
 				if (section.powerDistrict == this.powerDistrict) {
-					this.layout.mark(
+					this.layout.line(
 						primaryColor,
 						new SectionPosition(section, 0, false),
 						new SectionPosition(section, section.length, false)
