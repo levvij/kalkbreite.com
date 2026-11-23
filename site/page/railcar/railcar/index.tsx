@@ -13,6 +13,11 @@ import { bufferAnchorOffset } from "./index.style";
 import { RailcarCargoComponent } from "./cargo";
 import { TractionComponent } from "./traction";
 import { RailcarCouplerPage } from "./coupler";
+import { LayoutComponent } from "../../shared/layout";
+import { LiveLayout } from "../../shared/layout/live";
+import { LayoutLine } from "../../shared/layout/line";
+import { SectionPosition } from "@packtrack/layout";
+import { primaryColor } from "../../index.style";
 
 export class RailcarPage extends Component {
 	declare parameters: { tag };
@@ -23,15 +28,45 @@ export class RailcarPage extends Component {
 	captureImage = new Image();
 	bufferAnchorLine: HTMLElement = <ui-buffer-anchor></ui-buffer-anchor>;
 
+	liveLayout = LiveLayout.get();
+
+	positionMap = new LayoutComponent();
+	positionLine: LayoutLine;
+	position: { head: SectionPosition, tail: SectionPosition };
+
 	async onload() {
 		this.railcar = await new RailcarService().get(this.parameters.tag);
 		this.train = await new TrainService().getRailcarTrain(this.railcar.id);
+
+		await this.liveLayout.ready();
+
+		this.updatePosition();
+		this.liveLayout.subscribe(() => this.updatePosition(), this);
 
 		new MetaProduct({
 			name: this.railcar.givenName ?? this.railcar.model?.name ?? '-',
 			sku: this.railcar.tag,
 			image: `/capture/${this.railcar.id}`
 		}).apply();
+	}
+
+	// updates in place, so trains moving live don't have to tear down and rebuild the mini map
+	updatePosition() {
+		this.position = this.liveLayout.railcarPosition(this.railcar.id);
+
+		if (!this.position) {
+			return this.update();
+		}
+
+		this.positionMap.highlight(this.position.head.section);
+
+		if (this.positionLine) {
+			this.positionLine.move(this.position.head, this.position.tail);
+		} else {
+			this.positionLine = this.positionMap.line(primaryColor, this.position.head, this.position.tail);
+		}
+
+		this.update();
 	}
 
 	breadcrumb = () => this.railcar.givenName ?? this.railcar.model?.name ?? '-';
@@ -219,6 +254,14 @@ export class RailcarPage extends Component {
 						Withdraw to storage
 					</ui-action>}
 				</ui-actions>
+
+				{this.position && <ui-position>
+					{this.positionMap}
+
+					<ui-location ui-href={`/layout/section/${this.position.head.section.domainName}`}>
+						On layout at {this.position.head.section.domainName} @ {Math.round(this.position.head.offset)}m
+					</ui-location>
+				</ui-position>}
 
 				{this.railcar.model && new DetailSectionComponent(<ui-model ui-href={`/model/${this.railcar.model.tag}`}>
 					<ui-name>

@@ -16,6 +16,7 @@ import { couplerStyle } from "./coupler/index.style";
 import { comissionRailcarStyle } from "./comission/index.style";
 import { cargoLength, cargoOffset } from "../../model/index.style";
 import { tractionStyle } from "./traction/index.style";
+import { layoutStyle } from "../../shared/layout/index.style";
 
 const timeDayLength = rem(6);
 
@@ -226,6 +227,21 @@ export const railcarStyle = () => child('ui-railcar')(
 
 			child('ui-action') (
 				buttonStyle()
+			)
+		),
+
+		child('ui-position') (
+			display('block'),
+			marginBottom(pageSpacing),
+
+			layoutStyle(),
+
+			child('ui-location') (
+				display('block'),
+				marginTop(pageSpacing),
+
+				clickable(),
+				monospacedFont
 			)
 		),
 
