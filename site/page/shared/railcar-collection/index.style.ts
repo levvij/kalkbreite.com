@@ -1,4 +1,4 @@
-import { alignItems, aspectRatio, background, backgroundColor, border, borderRadius, child, color, display, em, empty, flexDirection, flexGrow, flexWrap, fontFamily, fontSize, fontWeight, gap, height, justifyContent, justifySelf, lineHeight, LineHeightGlobalStyleProperty, marginBlock, marginBottom, marginLeft, MarginLeftGlobalStyleProperty, marginRight, marginTop, maxHeight, maxWidth, objectFit, objectPosition, overflow, padding, paddingBottom, paddingInline, percentage, position, px, ratio, rem, rotate, scale, Scale, textTransform, transform, width, zIndex } from "@acryps/style";
+import { alignItems, aspectRatio, background, backgroundColor, border, borderRadius, child, color, display, em, empty, flexDirection, flexGrow, flexWrap, fontFamily, fontSize, fontWeight, gap, height, justifyContent, justifySelf, lineHeight, LineHeightGlobalStyleProperty, marginBlock, marginBottom, marginLeft, MarginLeftGlobalStyleProperty, marginRight, marginTop, maxHeight, maxWidth, objectFit, objectPosition, overflow, padding, paddingBottom, paddingInline, percentage, position, px, ratio, rem, rotate, scale, Scale, textAlign, textTransform, transform, width, zIndex } from "@acryps/style";
 import { captureAspectRatio, captureBackgroundColor, captureRotation, knockoutColor, knockoutContrastColor, pageColor, pageContrastColor, pageGutter, pageSpacing, primaryColor, radius, runningNumberFont, tagFont } from "../../index.style";
 import { boxed } from "../../shared/boxed";
 import { collection, collectionItem } from "../../shared/collection";
@@ -38,16 +38,26 @@ export const railcarCollectionStyle = () => child('ui-railcars') (
 				gap(rem(0.5)),
 				padding(pageGutter),
 
-				marginTop(pageGutter.divide(2)),
 				marginBottom(rem(-0.5)),
 
-				child('ui-name') (
-					height(em(2)),
-					maxWidth(percentage(60)),
-					overflow('hidden'),
+				child('ui-detail') (
+					child('ui-running-number') (
+						display('block'),
+						marginLeft('auto'),
+						marginBottom(rem(0.125)),
 
-					fontSize(rem(2)),
-					lineHeight(1)
+						fontFamily(runningNumberFont),
+						fontSize(rem(0.8))
+					),
+
+					child('ui-name') (
+						height(em(1.25)),
+						maxWidth(percentage(60)),
+						overflow('hidden'),
+
+						fontSize(rem(1.25)),
+						lineHeight(1)
+					)
 				),
 
 				child('ui-tag') (
@@ -55,7 +65,7 @@ export const railcarCollectionStyle = () => child('ui-railcars') (
 					lineHeight(1),
 
 					fontFamily(tagFont),
-					fontSize(rem(0.8)),
+					fontSize(rem(1)),
 					color(pageContrastColor),
 					backgroundColor(pageColor),
 					border(px(1), 'solid', pageContrastColor)
@@ -73,30 +83,32 @@ export const railcarCollectionStyle = () => child('ui-railcars') (
 				objectPosition('left')
 			),
 
-			child('ui-tagline') (
-				display('flex'),
-				alignItems('center'),
-				justifyContent('flex-end'),
+			child('ui-footer') (
+				display('block'),
 				gap(pageGutter),
 				paddingInline(pageGutter),
 				paddingBottom(pageGutter),
 				marginTop(rem(2)),
 
-				child('ui-running-number') (
-					display('block'),
-					marginLeft('auto'),
+				textAlign('right'),
+				fontSize(rem(0.8)),
 
-					fontFamily(runningNumberFont),
-					fontSize(rem(0.8))
+				child('ui-length') (
+					empty() ( display('none') ),
+
+					display('flex'),
+					alignItems('center'),
+					justifyContent('flex-end'),
+					gap(em(0.5))
 				),
 
-				child('ui-tag') (
-					padding(rem(0.1), rem(0.25)),
+				child('ui-location') (
+					empty() ( display('none') ),
 
-					color(knockoutContrastColor),
-					backgroundColor(knockoutColor),
-					fontSize(rem(0.6)),
-					textTransform('uppercase')
+					display('block'),
+					marginTop(rem(0.125)),
+
+
 				)
 			)
 		)
