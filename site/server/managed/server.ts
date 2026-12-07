@@ -50,6 +50,7 @@ import { Coupler } from "././database";
 import { Railcar } from "././database";
 import { RailcarComission } from "././database";
 import { RailcarWithdrawal } from "././database";
+import { CaptureRailcarViewModel } from "././../railcar/railcar";
 import { RailcarViewModel } from "././../railcar/railcar";
 import { updateThumbnail } from "././../capture/thumbnail";
 import { CouplerTypeSummaryModel } from "././../railcar/coupler";
@@ -91,6 +92,7 @@ import { RailcarCargoLoadViewModel } from "./../railcar/cargo";
 import { CouplerViewModel } from "./../railcar/coupler";
 import { RailcarModelDrawingSummaryModel } from "./../railcar/model";
 import { RailcarSummaryCaptureModel } from "./../railcar/railcar";
+import { CaptureRailcarSummaryModel } from "./../railcar/railcar";
 import { RailcarComissionViewModel } from "./../railcar/storage";
 import { RailcarWithdrawalViewModel } from "./../railcar/storage";
 import { TractionViewModel } from "./../railcar/traction";
@@ -210,6 +212,28 @@ export class ManagedServer extends BaseServer {
 			inject => inject.construct(CaptureService),
 			(controller, params) => controller.listCaptures(
 				
+			)
+		);
+
+		this.expose(
+			"d4NnhwZnRlcDx6MTppdzh4ZnF1a2FtNn",
+			{
+			"N3bHBjZnN6NXczemVkZjlzcmJlMmN3Zn": { type: "string", isArray: false, isOptional: false }
+			},
+			inject => inject.construct(CaptureService),
+			(controller, params) => controller.markCorrupted(
+				params["N3bHBjZnN6NXczemVkZjlzcmJlMmN3Zn"]
+			)
+		);
+
+		this.expose(
+			"A4eHQ0b2N3eDhmdDYxbGE1dmdlMWxndz",
+			{
+			"t5bjpudDI4bjkyMmtoc2JtazlxM2dscj": { type: "string", isArray: false, isOptional: false }
+			},
+			inject => inject.construct(CaptureService),
+			(controller, params) => controller.markReviewed(
+				params["t5bjpudDI4bjkyMmtoc2JtazlxM2dscj"]
 			)
 		);
 
@@ -3239,6 +3263,85 @@ ViewModel.mappings = {
 			return model;
 		}
 	},
+	[CaptureRailcarSummaryModel.name]: class ComposedCaptureRailcarSummaryModel extends CaptureRailcarSummaryModel {
+		async map() {
+			return {
+				model: new RailcarModelSummaryModel(await BaseServer.unwrap(this.$$model.model)),
+				givenName: this.$$model.givenName,
+				id: this.$$model.id,
+				runningNumber: this.$$model.runningNumber,
+				tag: this.$$model.tag
+			}
+		};
+
+		static get items() {
+			return this.getPrefetchingProperties(ViewModel.maximumPrefetchingRecursionDepth, []);
+		}
+
+		static getPrefetchingProperties(level: number, parents: string[]) {
+			let repeats = false;
+
+			for (let size = 1; size <= parents.length / 2; size++) {
+				if (!repeats) {
+					for (let index = 0; index < parents.length; index++) {
+						if (parents[parents.length - 1 - index] == parents[parents.length - 1 - index - size]) {
+							repeats = true;
+						}
+					}
+				}
+			}
+
+			if (repeats) {
+				level--;
+			}
+
+			if (!level) {
+				return {};
+			}
+
+			return {
+				get model() {
+					return ViewModel.mappings[RailcarModelSummaryModel.name].getPrefetchingProperties(
+						level,
+						[...parents, "model-CaptureRailcarSummaryModel"]
+					);
+				},
+				givenName: true,
+				id: true,
+				runningNumber: true,
+				tag: true
+			};
+		};
+
+		static toViewModel(data) {
+			const item = new CaptureRailcarSummaryModel(null);
+			"model" in data && (item.model = data.model && ViewModel.mappings[RailcarModelSummaryModel.name].toViewModel(data.model));
+			"givenName" in data && (item.givenName = data.givenName === null ? null : `${data.givenName}`);
+			"id" in data && (item.id = data.id === null ? null : `${data.id}`);
+			"runningNumber" in data && (item.runningNumber = data.runningNumber === null ? null : `${data.runningNumber}`);
+			"tag" in data && (item.tag = data.tag === null ? null : `${data.tag}`);
+
+			return item;
+		}
+
+		static async toModel(viewModel: CaptureRailcarSummaryModel) {
+			let model: Railcar;
+
+			if (viewModel.id) {
+				model = await ViewModel.globalFetchingContext.findSet(Railcar).find(viewModel.id)
+			} else {
+				model = new Railcar();
+			}
+
+			"model" in viewModel && (model.model.id = viewModel.model ? viewModel.model.id : null);
+			"givenName" in viewModel && (model.givenName = viewModel.givenName === null ? null : `${viewModel.givenName}`);
+			"id" in viewModel && (model.id = viewModel.id === null ? null : `${viewModel.id}`);
+			"runningNumber" in viewModel && (model.runningNumber = viewModel.runningNumber === null ? null : `${viewModel.runningNumber}`);
+			"tag" in viewModel && (model.tag = viewModel.tag === null ? null : `${viewModel.tag}`);
+
+			return model;
+		}
+	},
 	[RailcarComissionViewModel.name]: class ComposedRailcarComissionViewModel extends RailcarComissionViewModel {
 		async map() {
 			return {
@@ -4960,6 +5063,89 @@ ViewModel.mappings = {
 			"summary" in viewModel && (model.summary = viewModel.summary === null ? null : `${viewModel.summary}`);
 			"tag" in viewModel && (model.tag = viewModel.tag === null ? null : `${viewModel.tag}`);
 			"uicIdentifier" in viewModel && (model.uicIdentifier = viewModel.uicIdentifier === null ? null : `${viewModel.uicIdentifier}`);
+
+			return model;
+		}
+	},
+	[CaptureRailcarViewModel.name]: class ComposedCaptureRailcarViewModel extends CaptureRailcarViewModel {
+		async map() {
+			return {
+				railcar: new CaptureRailcarSummaryModel(await BaseServer.unwrap(this.$$model.railcar)),
+				bufferAnchorOffset: this.$$model.bufferAnchorOffset,
+				captured: this.$$model.captured,
+				corrupted: this.$$model.corrupted,
+				direction: this.$$model.direction,
+				id: this.$$model.id
+			}
+		};
+
+		static get items() {
+			return this.getPrefetchingProperties(ViewModel.maximumPrefetchingRecursionDepth, []);
+		}
+
+		static getPrefetchingProperties(level: number, parents: string[]) {
+			let repeats = false;
+
+			for (let size = 1; size <= parents.length / 2; size++) {
+				if (!repeats) {
+					for (let index = 0; index < parents.length; index++) {
+						if (parents[parents.length - 1 - index] == parents[parents.length - 1 - index - size]) {
+							repeats = true;
+						}
+					}
+				}
+			}
+
+			if (repeats) {
+				level--;
+			}
+
+			if (!level) {
+				return {};
+			}
+
+			return {
+				get railcar() {
+					return ViewModel.mappings[CaptureRailcarSummaryModel.name].getPrefetchingProperties(
+						level,
+						[...parents, "railcar-CaptureRailcarViewModel"]
+					);
+				},
+				bufferAnchorOffset: true,
+				captured: true,
+				corrupted: true,
+				direction: true,
+				id: true
+			};
+		};
+
+		static toViewModel(data) {
+			const item = new CaptureRailcarViewModel(null);
+			"railcar" in data && (item.railcar = data.railcar && ViewModel.mappings[CaptureRailcarSummaryModel.name].toViewModel(data.railcar));
+			"bufferAnchorOffset" in data && (item.bufferAnchorOffset = data.bufferAnchorOffset === null ? null : +data.bufferAnchorOffset);
+			"captured" in data && (item.captured = data.captured === null ? null : new Date(data.captured));
+			"corrupted" in data && (item.corrupted = !!data.corrupted);
+			"direction" in data && (item.direction = data.direction === null ? null : data.direction);
+			"id" in data && (item.id = data.id === null ? null : `${data.id}`);
+
+			return item;
+		}
+
+		static async toModel(viewModel: CaptureRailcarViewModel) {
+			let model: Capture;
+
+			if (viewModel.id) {
+				model = await ViewModel.globalFetchingContext.findSet(Capture).find(viewModel.id)
+			} else {
+				model = new Capture();
+			}
+
+			"railcar" in viewModel && (model.railcar.id = viewModel.railcar ? viewModel.railcar.id : null);
+			"bufferAnchorOffset" in viewModel && (model.bufferAnchorOffset = viewModel.bufferAnchorOffset === null ? null : +viewModel.bufferAnchorOffset);
+			"captured" in viewModel && (model.captured = viewModel.captured === null ? null : new Date(viewModel.captured));
+			"corrupted" in viewModel && (model.corrupted = !!viewModel.corrupted);
+			"direction" in viewModel && (model.direction = viewModel.direction === null ? null : viewModel.direction);
+			"id" in viewModel && (model.id = viewModel.id === null ? null : `${viewModel.id}`);
 
 			return model;
 		}

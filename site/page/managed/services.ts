@@ -567,6 +567,25 @@ export class RailcarSummaryCaptureModel {
 	}
 }
 
+export class CaptureRailcarSummaryModel {
+	model: RailcarModelSummaryModel;
+	givenName: string;
+	id: string;
+	runningNumber: string;
+	tag: string;
+
+	private static $build(raw) {
+		const item = new CaptureRailcarSummaryModel();
+		raw.model === undefined || (item.model = raw.model ? RailcarModelSummaryModel["$build"](raw.model) : null)
+		raw.givenName === undefined || (item.givenName = raw.givenName === null ? null : `${raw.givenName}`)
+		raw.id === undefined || (item.id = raw.id === null ? null : `${raw.id}`)
+		raw.runningNumber === undefined || (item.runningNumber = raw.runningNumber === null ? null : `${raw.runningNumber}`)
+		raw.tag === undefined || (item.tag = raw.tag === null ? null : `${raw.tag}`)
+		
+		return item;
+	}
+}
+
 export class RailcarComissionViewModel {
 	comissioned: Date;
 	section: string;
@@ -1004,6 +1023,27 @@ export class RailcarModelViewModel {
 	}
 }
 
+export class CaptureRailcarViewModel {
+	railcar: CaptureRailcarSummaryModel;
+	bufferAnchorOffset: number;
+	captured: Date;
+	corrupted: boolean;
+	direction: RailcarDirection;
+	id: string;
+
+	private static $build(raw) {
+		const item = new CaptureRailcarViewModel();
+		raw.railcar === undefined || (item.railcar = raw.railcar ? CaptureRailcarSummaryModel["$build"](raw.railcar) : null)
+		raw.bufferAnchorOffset === undefined || (item.bufferAnchorOffset = raw.bufferAnchorOffset === null ? null : +raw.bufferAnchorOffset)
+		raw.captured === undefined || (item.captured = raw.captured ? new Date(raw.captured) : null)
+		raw.corrupted === undefined || (item.corrupted = !!raw.corrupted)
+		raw.direction === undefined || (item.direction = raw.direction)
+		raw.id === undefined || (item.id = raw.id === null ? null : `${raw.id}`)
+		
+		return item;
+	}
+}
+
 export class GraffitiRailcarViewModel {
 	model: RailcarModelSummaryModel;
 	captures: RailcarSummaryCaptureModel[];
@@ -1220,6 +1260,44 @@ export class CaptureService {
 				throw new Error("request aborted by server");
 			} else if ("error" in r) {
 				throw new Error(r.error);
+			}
+		});
+	}
+
+	async markCorrupted(sessionId: string): Promise<void> {
+		const $data = new FormData();
+		$data.append("N3bHBjZnN6NXczemVkZjlzcmJlMmN3Zn", Service.stringify(sessionId))
+
+		return await fetch(Service.toURL("d4NnhwZnRlcDx6MTppdzh4ZnF1a2FtNn"), {
+			method: "post",
+			credentials: "include",
+			body: $data
+		}).then(res => res.json()).then(r => {
+			if ("error" in r) {
+				throw new Error(r.error);
+			}
+
+			if ("aborted" in r) {
+				throw new Error("request aborted by server");
+			}
+		});
+	}
+
+	async markReviewed(sessionId: string): Promise<void> {
+		const $data = new FormData();
+		$data.append("t5bjpudDI4bjkyMmtoc2JtazlxM2dscj", Service.stringify(sessionId))
+
+		return await fetch(Service.toURL("A4eHQ0b2N3eDhmdDYxbGE1dmdlMWxndz"), {
+			method: "post",
+			credentials: "include",
+			body: $data
+		}).then(res => res.json()).then(r => {
+			if ("error" in r) {
+				throw new Error(r.error);
+			}
+
+			if ("aborted" in r) {
+				throw new Error("request aborted by server");
 			}
 		});
 	}
@@ -2095,7 +2173,7 @@ export class RailcarService {
 		});
 	}
 
-	async getLatestCaptures(): Promise<Array<CaptureViewModel>> {
+	async getLatestCaptures(): Promise<Array<CaptureRailcarViewModel>> {
 		const $data = new FormData();
 		
 
@@ -2107,7 +2185,7 @@ export class RailcarService {
 			if ("data" in r) {
 				const d = r.data;
 
-				return d.map(d => d === null ? null : CaptureViewModel["$build"](d));
+				return d.map(d => d === null ? null : CaptureRailcarViewModel["$build"](d));
 			} else if ("aborted" in r) {
 				throw new Error("request aborted by server");
 			} else if ("error" in r) {
