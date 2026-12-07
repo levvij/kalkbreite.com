@@ -1,4 +1,4 @@
-import { alignItems, border, child, em, lineHeight, px, display, fontFamily, gap, height, justifyContent, marginBottom, marginInline, marginLeft, marginRight, overflowX, padding, paddingBlock, paddingInline, rem, vh } from "@acryps/style";
+import { alignItems, border, child, em, lineHeight, px, display, fontFamily, gap, height, justifyContent, marginBottom, marginInline, marginLeft, marginRight, overflowX, padding, paddingInline, rem, vh } from "@acryps/style";
 import { pageGutter, pageSpacing, tagFont } from "../../index.style";
 import { clickable } from "../../shared/interaction";
 import { boxed, boxedOversize, boxedOversizeInverse } from "../../shared/boxed";
@@ -10,7 +10,7 @@ export const capturesStyle = () => child('ui-captures') (
 	child('ui-hint') (
 		display('block'),
 		marginBottom(pageSpacing),
-		paddingBlock(pageSpacing),
+		padding(pageSpacing),
 	),
 
 	child('ui-captures') (
@@ -23,7 +23,7 @@ export const capturesStyle = () => child('ui-captures') (
 			child('ui-header') (
 				display('flex'),
 				justifyContent('space-between'),
-				paddingBlock(pageGutter),
+				padding(pageGutter),
 
 				alignItems('center'),
 				gap(pageGutter),
