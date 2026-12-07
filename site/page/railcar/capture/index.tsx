@@ -1,9 +1,9 @@
 import { Component } from "@acryps/page";
-import { CaptureViewModel, RailcarService } from "../../managed/services";
+import { CaptureRailcarViewModel, RailcarService } from "../../managed/services";
 import { Application } from "../..";
 
 export class CapturesPage extends Component {
-	captures: CaptureViewModel[];
+	captures: CaptureRailcarViewModel[];
 
 	async onload() {
 		this.captures = await new RailcarService().getLatestCaptures();
@@ -27,13 +27,25 @@ export class CapturesPage extends Component {
 			<ui-captures>
 				{this.captures.map(capture => <ui-capture>
 					<ui-header>
-						<ui-date>
-							{capture.captured?.toLocaleString()}
-						</ui-date>
+						{capture.railcar && <ui-railcar ui-href={`/railcar/${capture.railcar.tag}`}>
+							<ui-tag>
+								{capture.railcar.tag}
+							</ui-tag>
 
-						<ui-direction>
-							{capture.direction ? 'Forward' : 'Reverse'}
-						</ui-direction>
+							<ui-name>
+								{capture.railcar.givenName || capture.railcar.runningNumber || capture.railcar.model?.name}
+							</ui-name>
+						</ui-railcar>}
+
+						<ui-detail>
+							<ui-date>
+								{capture.captured?.toLocaleString()}
+							</ui-date>
+
+							<ui-direction>
+								{capture.direction ? 'Forward' : 'Reverse'}
+							</ui-direction>
+						</ui-detail>
 					</ui-header>
 
 					<ui-image ui-click={() => open(`/capture/${capture.id}/full`)}>

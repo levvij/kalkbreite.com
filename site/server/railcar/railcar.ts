@@ -27,6 +27,20 @@ export class RailcarSummaryCaptureModel extends ViewModel<Capture> {
 	id;
 }
 
+export class CaptureRailcarSummaryModel extends ViewModel<Railcar> {
+	id;
+	tag;
+
+	givenName;
+	runningNumber;
+
+	model: RailcarModelSummaryModel;
+}
+
+export class CaptureRailcarViewModel extends CaptureViewModel {
+	railcar: CaptureRailcarSummaryModel;
+}
+
 export class GraffitiRailcarViewModel extends RailcarSummaryModel {
 	graffitis: GraffitiSummaryModel[];
 }

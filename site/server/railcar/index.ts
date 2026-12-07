@@ -1,13 +1,12 @@
 import { Service } from "vlserver";
 import { Coupler, DbContext, Railcar, RailcarComission, RailcarWithdrawal } from "../managed/database";
-import { RailcarSummaryModel, RailcarViewModel } from "./railcar";
+import { CaptureRailcarViewModel, RailcarSummaryModel, RailcarViewModel } from "./railcar";
 import { updateThumbnail } from "../capture/thumbnail";
 import { RailcarModelViewModel } from "./model";
 import { CouplerTypeSummaryModel, CouplerTypeViewModel } from "./coupler";
 import { CouplingViewModel } from "../train/coupling";
 import { Application } from "..";
 import { Section, SectionPosition } from "@packtrack/layout";
-import { CaptureViewModel } from "../capture/capture";
 
 export class RailcarService extends Service {
 	constructor(
@@ -81,7 +80,7 @@ export class RailcarService extends Service {
 	}
 
 	async getLatestCaptures() {
-		return CaptureViewModel.from(
+		return CaptureRailcarViewModel.from(
 			this.database.capture
 				.where(capture => capture.thumbnail != null)
 				.orderByDescending(capture => capture.captured)
