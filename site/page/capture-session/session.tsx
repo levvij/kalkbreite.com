@@ -1,5 +1,5 @@
 import { Component } from "@acryps/page";
-import { CaptureSessionViewModel } from "../managed/services";
+import { CaptureService, CaptureSessionViewModel } from "../managed/services";
 import { Application } from "..";
 import { bufferOffsetIcon } from "../.built/icons";
 import { bufferAnchorOffset } from "../railcar/railcar/index.style";
@@ -55,11 +55,19 @@ export class CaptureSessionComponent extends Component {
 			{this.scroller}
 
 			{Application.session.account && <ui-actions>
-				<ui-action>
+				<ui-action ui-click={async () => {
+					await new CaptureService().markCorrupted(this.session.id);
+
+					this.remove();
+				}}>
 					Mark as corrupted
 				</ui-action>
 
-				<ui-action>
+				<ui-action ui-click={async () => {
+					await new CaptureService().markReviewed(this.session.id);
+
+					this.remove();
+				}}>
 					Mark as reviewed
 				</ui-action>
 			</ui-actions>}

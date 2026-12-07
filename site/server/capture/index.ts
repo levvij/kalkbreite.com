@@ -27,6 +27,20 @@ export class CaptureService extends Service {
 		);
 	}
 
+	async markCorrupted(sessionId: string) {
+		const session = await this.database.captureSession.find(sessionId);
+		session.corrupted = new Date();
+
+		await session.update();
+	}
+
+	async markReviewed(sessionId: string) {
+		const session = await this.database.captureSession.find(sessionId);
+		session.reviewed = new Date();
+
+		await session.update();
+	}
+
 	async assign(sessionId: string, offset: number, railcarId: string, side: RailcarDirection) {
 		console.log('assign capture', sessionId, offset, railcarId, side);
 
