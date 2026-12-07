@@ -109,7 +109,12 @@ export const registerCaptureInterface = (server: ManagedServer, database: DbCont
 			thumbnailCache.set(id, capture);
 		}
 
-		response.contentType('image/jpeg');
+		response.set({
+			'content-type': 'image/jpeg',
+			'cache-control': 'public, max-age=31536000, immutable',
+			'etag': id
+		});
+
 		response.end(capture.thumbnail);
 	});
 
@@ -198,20 +203,33 @@ export const registerCaptureInterface = (server: ManagedServer, database: DbCont
 			imageCache.set(id, capture);
 		}
 
-		response.contentType(capture.mimeType);
+		response.set({
+			'content-type': capture.mimeType,
+			'cache-control': 'public, max-age=31536000, immutable',
+			'etag': id
+		});
+
 		response.end(capture.data);
 	});
 
 	new BlobService(
 		server, '/capture/session/:id',
-		async id => ({
-			data: await database.captureSession
+		async id => {
+			const session = await database.captureSession
 				.includeTree({ id: true, thumbnail: true })
-				.where(capture => capture.thumbnail != null)
-				.first(capture => capture.id == id)
-				.then(capture => capture?.thumbnail),
-			mimeType: 'image/jpg'
-		})
+				.where(session => session.thumbnail != null)
+				.first(session => session.id == id);
+
+			// thumbnail is still being rendered
+			if (!session) {
+				return null;
+			}
+
+			return {
+				data: session.thumbnail,
+				mimeType: 'image/jpeg'
+			};
+		}
 	)
 		.enableCache();
 }
