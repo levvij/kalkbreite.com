@@ -2,8 +2,8 @@ import { Component } from "@acryps/page";
 import { District, Layout, Section, SectionPosition, Tile } from '@packtrack/layout';
 import { LayoutLoader } from "./loader";
 import { LayoutMarker } from "./marker";
+import { LayoutLine } from "./line";
 import { ColorValue } from "@acryps/style";
-import { off } from "process";
 
 export class LayoutComponent extends Component {
 	layout: Layout;
@@ -11,11 +11,11 @@ export class LayoutComponent extends Component {
 
 	highlighted: Section;
 
-	elements: LayoutMarker[] = [];
+	elements: (LayoutMarker | LayoutLine)[] = [];
 	elementContainer: SVGGElement;
 
 	onSectionClick: (position: SectionPosition) => void;
-	onMarkerClick: (marker: LayoutMarker) => void;
+	onMarkerClick: (element: LayoutMarker | LayoutLine) => void;
 
 	async onload() {
 		this.layout = await LayoutLoader.load();
@@ -27,8 +27,9 @@ export class LayoutComponent extends Component {
 		this.layout && this.update();
 	}
 
-	mark(color: ColorValue, start: SectionPosition, end?: SectionPosition) {
-		const marker = new LayoutMarker(this, color, start, end);
+	// a single point on the map, optionally with a label attached
+	mark(color: ColorValue, position: SectionPosition, text?: string) {
+		const marker = new LayoutMarker(this, color, position, text);
 		this.elements.push(marker);
 
 		if (this.elementContainer) {
@@ -36,6 +37,18 @@ export class LayoutComponent extends Component {
 		}
 
 		return marker;
+	}
+
+	// a line between two points, optionally with a label following its path
+	line(color: ColorValue, start: SectionPosition, end: SectionPosition, text?: string) {
+		const line = new LayoutLine(this, color, start, end, text);
+		this.elements.push(line);
+
+		if (this.elementContainer) {
+			line.host(this.elementContainer);
+		}
+
+		return line;
 	}
 
 	render() {

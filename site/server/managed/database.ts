@@ -4,8 +4,14 @@ export class RailcarDirection extends QueryEnum {
 	static readonly forward = "forward";
 	static readonly reverse = "reverse";
 }
+
+export class RailcarActionActivation extends QueryEnum {
+	static readonly single = "single";
+	static readonly toggle = "toggle";
+}
 QueryEnum.types = {
 	'railcar_direction': RailcarDirection,
+	'railcar_action_activation': RailcarActionActivation,
 }
 
 
@@ -1512,7 +1518,8 @@ export class Railcar extends Entity<RailcarQueryProxy> {
 	get model(): Partial<ForeignReference<RailcarModel>> { return this.$model; }
 	get operator(): Partial<ForeignReference<Company>> { return this.$operator; }
 	get owner(): Partial<ForeignReference<Company>> { return this.$owner; }
-	captures: PrimaryReference<Capture, CaptureQueryProxy>;
+	actions: PrimaryReference<RailcarAction, RailcarActionQueryProxy>;
+		captures: PrimaryReference<Capture, CaptureQueryProxy>;
 		cargoLoads: PrimaryReference<CargoLoad, CargoLoadQueryProxy>;
 		comissions: PrimaryReference<RailcarComission, RailcarComissionQueryProxy>;
 		derailingIncidents: PrimaryReference<DerailingIncident, DerailingIncidentQueryProxy>;
@@ -1573,7 +1580,8 @@ export class Railcar extends Entity<RailcarQueryProxy> {
 	this.$model = new ForeignReference<RailcarModel>(this, "modelId", RailcarModel);
 	this.$operator = new ForeignReference<Company>(this, "operatorId", Company);
 	this.$owner = new ForeignReference<Company>(this, "ownerId", Company);
-	this.captures = new PrimaryReference<Capture, CaptureQueryProxy>(this, "railcarId", Capture);
+	this.actions = new PrimaryReference<RailcarAction, RailcarActionQueryProxy>(this, "railcarId", RailcarAction);
+		this.captures = new PrimaryReference<Capture, CaptureQueryProxy>(this, "railcarId", Capture);
 		this.cargoLoads = new PrimaryReference<CargoLoad, CargoLoadQueryProxy>(this, "railcarId", CargoLoad);
 		this.comissions = new PrimaryReference<RailcarComission, RailcarComissionQueryProxy>(this, "railcarId", RailcarComission);
 		this.derailingIncidents = new PrimaryReference<DerailingIncident, DerailingIncidentQueryProxy>(this, "railcarId", DerailingIncident);
@@ -1669,6 +1677,66 @@ export class Railcar extends Entity<RailcarQueryProxy> {
 			this.tailCouplerId = value.id as string;
 		} else {
 			this.tailCouplerId = null;
+		}
+	}
+
+	
+}
+			
+export class RailcarActionQueryProxy extends QueryProxy {
+	get railcar(): Partial<RailcarQueryProxy> { throw new Error("Invalid use of QueryModels. QueryModels cannot be used during runtime"); }
+	get action(): Partial<QueryString> { throw new Error("Invalid use of QueryModels. QueryModels cannot be used during runtime"); }
+	get activation(): "single" | "toggle" { throw new Error("Invalid use of QueryModels. QueryModels cannot be used during runtime"); }
+	get dccFunctionNumber(): Partial<QueryNumber> { throw new Error("Invalid use of QueryModels. QueryModels cannot be used during runtime"); }
+	get detail(): Partial<QueryString> { throw new Error("Invalid use of QueryModels. QueryModels cannot be used during runtime"); }
+	get name(): Partial<QueryString> { throw new Error("Invalid use of QueryModels. QueryModels cannot be used during runtime"); }
+	get orderIndex(): Partial<QueryNumber> { throw new Error("Invalid use of QueryModels. QueryModels cannot be used during runtime"); }
+	get railcarId(): Partial<QueryUUID> { throw new Error("Invalid use of QueryModels. QueryModels cannot be used during runtime"); }
+}
+
+export class RailcarAction extends Entity<RailcarActionQueryProxy> {
+	get railcar(): Partial<ForeignReference<Railcar>> { return this.$railcar; }
+	action: string;
+	activation: RailcarActionActivation;
+	dccFunctionNumber: number;
+	detail: string;
+	declare id: string;
+	name: string;
+	orderIndex: number;
+	railcarId: string;
+
+	$$meta = {
+		source: "railcar_action",
+		columns: {
+			action: { type: "text", name: "action" },
+			activation: { type: "railcar_action_activation", name: "activation" },
+			dccFunctionNumber: { type: "int4", name: "dcc_function_number" },
+			detail: { type: "text", name: "detail" },
+			id: { type: "uuid", name: "id" },
+			name: { type: "text", name: "name" },
+			orderIndex: { type: "int4", name: "order_index" },
+			railcarId: { type: "uuid", name: "railcar_id" }
+		},
+		get set(): DbSet<RailcarAction, RailcarActionQueryProxy> {
+			return new DbSet<RailcarAction, RailcarActionQueryProxy>(RailcarAction, null);
+		}
+	};
+
+	constructor() {
+		super();
+
+		this.$railcar = new ForeignReference<Railcar>(this, "railcarId", Railcar);
+	}
+
+	private $railcar: ForeignReference<Railcar>;
+
+	set railcar(value: Partial<ForeignReference<Railcar>>) {
+		if (value) {
+			if (!value.id) { throw new Error("Invalid null id. Save the referenced model prior to creating a reference to it."); }
+
+			this.railcarId = value.id as string;
+		} else {
+			this.railcarId = null;
 		}
 	}
 
@@ -2352,6 +2420,7 @@ export class DbContext {
 	maintenance: DbSet<Maintenance, MaintenanceQueryProxy>;
 	powerLossIncident: DbSet<PowerLossIncident, PowerLossIncidentQueryProxy>;
 	railcar: DbSet<Railcar, RailcarQueryProxy>;
+	railcarAction: DbSet<RailcarAction, RailcarActionQueryProxy>;
 	railcarComission: DbSet<RailcarComission, RailcarComissionQueryProxy>;
 	railcarModel: DbSet<RailcarModel, RailcarModelQueryProxy>;
 	railcarModelDrawing: DbSet<RailcarModelDrawing, RailcarModelDrawingQueryProxy>;
@@ -2394,6 +2463,7 @@ export class DbContext {
 		this.maintenance = new DbSet<Maintenance, MaintenanceQueryProxy>(Maintenance, this.runContext);
 		this.powerLossIncident = new DbSet<PowerLossIncident, PowerLossIncidentQueryProxy>(PowerLossIncident, this.runContext);
 		this.railcar = new DbSet<Railcar, RailcarQueryProxy>(Railcar, this.runContext);
+		this.railcarAction = new DbSet<RailcarAction, RailcarActionQueryProxy>(RailcarAction, this.runContext);
 		this.railcarComission = new DbSet<RailcarComission, RailcarComissionQueryProxy>(RailcarComission, this.runContext);
 		this.railcarModel = new DbSet<RailcarModel, RailcarModelQueryProxy>(RailcarModel, this.runContext);
 		this.railcarModelDrawing = new DbSet<RailcarModelDrawing, RailcarModelDrawingQueryProxy>(RailcarModelDrawing, this.runContext);
