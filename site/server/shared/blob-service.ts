@@ -18,12 +18,6 @@ export class BlobService {
 		server.app.get(route, async (request, response) => {
 			const identifier = request.params[parameterName];
 
-			if (this.cache) {
-				if (request.headers['if-none-match'] == identifier) {
-					return response.status(304).end();
-				}
-			}
-
 			let blob: BlobServiceItem;
 
 			// try to read the blob
@@ -53,7 +47,6 @@ export class BlobService {
 				this.cache.set(identifier, blob);
 
 				response.setHeader('cache-control', 'public, max-age=31536000, immutable');
-				response.setHeader('etag', identifier);
 			}
 
 			response.end(blob.data);

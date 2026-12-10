@@ -129,7 +129,7 @@ export const registerTrainCaptureInterface = (server: ManagedServer, database: D
 
 			response.set({
 				'content-type': 'image/jpeg',
-				'cache-control': 'public, max-age=31536000',
+				'cache-control': 'public, max-age=0, must-revalidate',
 				'etag': cacheIdentifier
 			});
 

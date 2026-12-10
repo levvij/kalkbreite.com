@@ -54,8 +54,7 @@ export const registerCaptureInterface = (server: ManagedServer, database: DbCont
 
 		response.set({
 			'content-type': 'image/jpeg',
-			'cache-control': 'public, max-age=31536000, immutable',
-			'etag': id
+			'cache-control': 'public, max-age=31536000, immutable'
 		});
 
 		response.end(capture.thumbnail);
@@ -64,26 +63,42 @@ export const registerCaptureInterface = (server: ManagedServer, database: DbCont
 	server.app.get('/capture/graffiti/:id', async (request, response) => {
 		const id = request.params.id;
 
-		let capture = thumbnailCache.get(id);
+		const lastCapture = await database.graffitiCapture
+			.includeTree({ id: true })
+			.where(capture => capture.thumbnail != null)
+			.orderByDescending(capture => capture.capture.captured)
+			.first(capture => capture.graffitiId == id);
+
+		if (!lastCapture) {
+			response.contentType('image/png');
+			response.end(empty);
+
+			return;
+		}
+
+		if (request.headers['if-none-match'] == lastCapture.id) {
+			response.status(304).end();
+
+			return;
+		}
+
+		let capture = thumbnailCache.get(lastCapture.id);
 
 		if (!capture) {
 			capture = await database.graffitiCapture
 				.includeTree({ thumbnail: true })
 				.where(capture => capture.thumbnail != null)
-				.orderByDescending(capture => capture.capture.captured)
-				.first(capture => capture.graffitiId == id);
+				.first(capture => capture.id == lastCapture.id);
 
-			if (!capture) {
-				response.contentType('image/png');
-				response.end(empty);
-
-				return;
-			}
-
-			thumbnailCache.set(id, capture);
+			thumbnailCache.set(lastCapture.id, capture);
 		}
 
-		response.contentType('image/jpeg');
+		response.set({
+			'content-type': 'image/jpeg',
+			'cache-control': 'public, max-age=0, must-revalidate',
+			'etag': lastCapture.id
+		});
+
 		response.end(capture.thumbnail);
 	});
 
@@ -111,8 +126,7 @@ export const registerCaptureInterface = (server: ManagedServer, database: DbCont
 
 		response.set({
 			'content-type': 'image/jpeg',
-			'cache-control': 'public, max-age=31536000, immutable',
-			'etag': id
+			'cache-control': 'public, max-age=31536000, immutable'
 		});
 
 		response.end(capture.thumbnail);
@@ -134,6 +148,12 @@ export const registerCaptureInterface = (server: ManagedServer, database: DbCont
 			return;
 		}
 
+		if (request.headers['if-none-match'] == lastCapture.id) {
+			response.status(304).end();
+
+			return;
+		}
+
 		let capture = thumbnailCache.get(lastCapture.id);
 
 		if (!capture) {
@@ -145,7 +165,12 @@ export const registerCaptureInterface = (server: ManagedServer, database: DbCont
 			thumbnailCache.set(lastCapture.id, capture);
 		}
 
-		response.contentType('image/jpeg');
+		response.set({
+			'content-type': 'image/jpeg',
+			'cache-control': 'public, max-age=0, must-revalidate',
+			'etag': lastCapture.id
+		});
+
 		response.end(capture.thumbnail);
 	});
 
@@ -167,6 +192,12 @@ export const registerCaptureInterface = (server: ManagedServer, database: DbCont
 			return;
 		}
 
+		if (request.headers['if-none-match'] == lastCapture.id) {
+			response.status(304).end();
+
+			return;
+		}
+
 		let capture = thumbnailCache.get(lastCapture.id);
 
 		if (!capture) {
@@ -178,7 +209,12 @@ export const registerCaptureInterface = (server: ManagedServer, database: DbCont
 			thumbnailCache.set(lastCapture.id, capture);
 		}
 
-		response.contentType('image/jpeg');
+		response.set({
+			'content-type': 'image/jpeg',
+			'cache-control': 'public, max-age=0, must-revalidate',
+			'etag': lastCapture.id
+		});
+
 		response.end(capture.thumbnail);
 	});
 
@@ -205,8 +241,7 @@ export const registerCaptureInterface = (server: ManagedServer, database: DbCont
 
 		response.set({
 			'content-type': capture.mimeType,
-			'cache-control': 'public, max-age=31536000, immutable',
-			'etag': id
+			'cache-control': 'public, max-age=31536000, immutable'
 		});
 
 		response.end(capture.data);
