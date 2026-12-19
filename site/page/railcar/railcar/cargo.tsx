@@ -2,8 +2,8 @@ import { Component } from "@acryps/page";
 import { RailcarPage } from ".";
 import { RailcarCargoLoadViewModel } from "../../managed/services";
 import { hex, percentage, ratio } from "@acryps/style";
-import { cargoLength, cargoOffset } from "../../model/index.style";
 import { cargoBaseline, cargoHeight, cargoLoadColor, cargoLoadLogoColor } from "./index.style";
+import { cargoLength, cargoOffset } from "../../model/model/index.style";
 
 export class RailcarCargoComponent extends Component {
 	declare parent: RailcarPage;

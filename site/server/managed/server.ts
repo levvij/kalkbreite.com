@@ -45,6 +45,7 @@ import { RailcarModelViewModel } from "././../railcar/model";
 import { RailcarSummaryModel } from "././../railcar/railcar";
 import { UicIdentifierClassViewModel } from "././../model/uic-identifier";
 import { UicIdentifierIndexLetterViewModel } from "././../model/uic-identifier";
+import { RailcarModelPreviewModel } from "././../model/preview";
 import { RailcarModelService } from "././../model/index";
 import { Coupler } from "././database";
 import { Railcar } from "././database";
@@ -112,6 +113,7 @@ import { GraffitiType } from "./../managed/database";
 import { Camera } from "./../managed/database";
 import { CargoSlot } from "./../managed/database";
 import { CargoFixture } from "./../managed/database";
+import { RailcarModelPreviewView } from "./../managed/database";
 import { UicIdentifierClass } from "./../managed/database";
 import { UicLocale } from "./../managed/database";
 import { RailcarAction } from "./../managed/database";
@@ -605,6 +607,15 @@ export class ManagedServer extends BaseServer {
 			inject => inject.construct(MaintenanceService),
 			(controller, params) => controller.complete(
 				params["04bDZ0N3lveGp5Y2JvYWI5b2A0cTh6ZX"]
+			)
+		);
+
+		this.expose(
+			"Rhd3g0b2h0MWRmYWdoemI4ejdvazppZj",
+			{},
+			inject => inject.construct(RailcarModelService),
+			(controller, params) => controller.getModels(
+				
 			)
 		);
 
@@ -2475,6 +2486,80 @@ ViewModel.mappings = {
 			"name" in viewModel && (model.name = viewModel.name === null ? null : `${viewModel.name}`);
 			"oversizeHead" in viewModel && (model.oversizeHead = viewModel.oversizeHead === null ? null : +viewModel.oversizeHead);
 			"oversizeTail" in viewModel && (model.oversizeTail = viewModel.oversizeTail === null ? null : +viewModel.oversizeTail);
+
+			return model;
+		}
+	},
+	[RailcarModelPreviewModel.name]: class ComposedRailcarModelPreviewModel extends RailcarModelPreviewModel {
+		async map() {
+			return {
+				id: this.$$model.id,
+				count: this.$$model.count,
+				name: this.$$model.name,
+				uicIdentifier: this.$$model.uicIdentifier,
+				lastCaptures: this.$$model.lastCaptures
+			}
+		};
+
+		static get items() {
+			return this.getPrefetchingProperties(ViewModel.maximumPrefetchingRecursionDepth, []);
+		}
+
+		static getPrefetchingProperties(level: number, parents: string[]) {
+			let repeats = false;
+
+			for (let size = 1; size <= parents.length / 2; size++) {
+				if (!repeats) {
+					for (let index = 0; index < parents.length; index++) {
+						if (parents[parents.length - 1 - index] == parents[parents.length - 1 - index - size]) {
+							repeats = true;
+						}
+					}
+				}
+			}
+
+			if (repeats) {
+				level--;
+			}
+
+			if (!level) {
+				return {};
+			}
+
+			return {
+				id: true,
+				count: true,
+				name: true,
+				uicIdentifier: true,
+				lastCaptures: true
+			};
+		};
+
+		static toViewModel(data) {
+			const item = new RailcarModelPreviewModel(null);
+			"id" in data && (item.id = data.id === null ? null : `${data.id}`);
+			"count" in data && (item.count = data.count === null ? null : +data.count);
+			"name" in data && (item.name = data.name === null ? null : `${data.name}`);
+			"uicIdentifier" in data && (item.uicIdentifier = data.uicIdentifier === null ? null : `${data.uicIdentifier}`);
+			"lastCaptures" in data && (item.lastCaptures = data.lastCaptures === null ? null : `${data.lastCaptures}`);
+
+			return item;
+		}
+
+		static async toModel(viewModel: RailcarModelPreviewModel) {
+			let model: RailcarModelPreviewView;
+
+			if (viewModel.id) {
+				model = await ViewModel.globalFetchingContext.findSet(RailcarModelPreviewView).find(viewModel.id)
+			} else {
+				model = new RailcarModelPreviewView();
+			}
+
+			"id" in viewModel && (model.id = viewModel.id === null ? null : `${viewModel.id}`);
+			"count" in viewModel && (model.count = viewModel.count === null ? null : +viewModel.count);
+			"name" in viewModel && (model.name = viewModel.name === null ? null : `${viewModel.name}`);
+			"uicIdentifier" in viewModel && (model.uicIdentifier = viewModel.uicIdentifier === null ? null : `${viewModel.uicIdentifier}`);
+			"lastCaptures" in viewModel && (model.lastCaptures = viewModel.lastCaptures === null ? null : `${viewModel.lastCaptures}`);
 
 			return model;
 		}

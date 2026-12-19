@@ -1,5 +1,5 @@
 import { Component } from "@acryps/page";
-import { RailcarModelService, UicIdentifierClassViewModel, UicIdentifierIndexLetterViewModel, UicLocaleViewModel } from "../managed/services";
+import { RailcarModelService, UicIdentifierClassViewModel, UicIdentifierIndexLetterViewModel, UicLocaleViewModel } from "../../managed/services";
 
 export class UicIdentifierComponent extends Component {
 	static classes: UicIdentifierClassViewModel[];

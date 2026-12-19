@@ -15,7 +15,6 @@ import { ReportPowerLossIncidentPage } from "./layout/section/incident/power-los
 import { LivePage } from "./live";
 import { LoginPage } from "./login";
 import { SessionViewModel, Service, SessionService } from "./managed/services";
-import { ModelPage } from "./model";
 import { PageComponent } from "./page";
 import { applicationStyle } from "./page.style";
 import { RailcarsPage } from "./railcar";
@@ -44,6 +43,8 @@ import { CapturesPage } from "./railcar/capture";
 import { TractionComponent } from "./railcar/railcar/traction";
 import { CaptureSessionsPage } from "./capture-session";
 import { CaptureSessionAssignPage } from "./capture-session/assign";
+import { RailcarModelPage } from "./model/model";
+import { RailcarModelsPage } from "./model";
 
 // injected by esbuild
 declare const buildDate: string;
@@ -117,7 +118,9 @@ export class Application {
 				)
 			)
 
-			.route('/model/:tag', ModelPage)
+			.route('/model', RailcarModelsPage
+				.route('/:tag', RailcarModelPage)
+			)
 
 			.route('/company/:tag', CompanyPage)
 

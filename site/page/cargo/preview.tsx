@@ -2,8 +2,8 @@ import { Component } from "@acryps/page";
 import { CargoLoadSummaryModel } from "../managed/services";
 import { cargoHeight, cargoLoadColor, cargoLoadLogoColor } from "../railcar/railcar/index.style";
 import { hex, percentage, ratio } from "@acryps/style";
-import { cargoOffset } from "../model/index.style";
 import { CargoLoadIdentifierComponent } from "../shared/cargo-load-identifier";
+import { cargoOffset } from "../model/model/index.style";
 
 export class CargoLoadPreviewComponent extends Component {
 	constructor(

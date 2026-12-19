@@ -2392,6 +2392,39 @@ export class Uncoupling extends Entity<UncouplingQueryProxy> {
 	
 }
 			
+export class RailcarModelPreviewViewProxy extends QueryProxy {
+	get count(): Partial<QueryNumber> { throw new Error("Invalid use of QueryModels. QueryModels cannot be used during runtime"); }
+	get totalValue(): Partial<QueryNumber> { throw new Error("Invalid use of QueryModels. QueryModels cannot be used during runtime"); }
+	get name(): Partial<QueryString> { throw new Error("Invalid use of QueryModels. QueryModels cannot be used during runtime"); }
+	get uicIdentifier(): Partial<QueryString> { throw new Error("Invalid use of QueryModels. QueryModels cannot be used during runtime"); }
+	get lastCaptures(): Partial<QueryString> { throw new Error("Invalid use of QueryModels. QueryModels cannot be used during runtime"); }
+}
+
+export class RailcarModelPreviewView extends View<RailcarModelPreviewViewProxy> {
+	$$meta = {
+		source: "railcar_model_preview",
+		get set(): ViewSet<RailcarModelPreviewView, RailcarModelPreviewViewProxy> {
+			return new ViewSet<RailcarModelPreviewView, RailcarModelPreviewViewProxy>(RailcarModelPreviewView, null);
+		},
+
+		columns: {
+			id: { type: "uuid", name: "id" },
+			count: { type: "int8", name: "count" },
+			totalValue: { type: "float4", name: "total_value" },
+			name: { type: "text", name: "name" },
+			uicIdentifier: { type: "text", name: "uic_identifier" },
+			lastCaptures: { type: "text", name: "last_captures" }
+		}
+	};
+
+	id: string;
+	count: number;
+	totalValue: number;
+	name: string;
+	uicIdentifier: string;
+	lastCaptures: string;
+}
+			
 
 export class DbContext {
 	account: DbSet<Account, AccountQueryProxy>;
@@ -2490,5 +2523,7 @@ export class DbContext {
 		}
 	}
 
-	
+	views = {
+		railcarModelPreview: new ViewSet<RailcarModelPreviewView, RailcarModelPreviewViewProxy>(RailcarModelPreviewView)
+	}
 };

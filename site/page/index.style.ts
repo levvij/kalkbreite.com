@@ -20,6 +20,7 @@ export const dangerContrastColor = hex('fff');
 export const pageColor = hex('fff');
 export const pageTransparentColor = hex('fff0');
 export const pageContrastColor = hex('000');
+export const pageSeparationColor = hex('ccc');
 
 export const pageSpacing = rem(1.25);
 export const pageGutter = rem(0.75);
