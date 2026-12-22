@@ -6,6 +6,7 @@ import { registerCaptureSessionInterface } from "./session";
 import { registerTrainCaptureInterface } from "./interface/train";
 import { registerTrainRailcarCaptureInterface } from "./interface/train-railcar";
 import { BlobService } from "../shared/blob-service";
+import { registerWallpaperInterface } from "./wallpaper";
 
 export const registerCaptureInterface = (server: ManagedServer, database: DbContext) => {
 	registerTrainCaptureInterface(server, database);
@@ -20,6 +21,7 @@ export const registerCaptureInterface = (server: ManagedServer, database: DbCont
 
 	registerCaptureSessionInterface(server, database);
 	registerTrainRailcarCaptureInterface(server, database, empty);
+	registerWallpaperInterface(server, database);
 
 	server.app.get('/capture/random', async (request, response) => {
 		const thumbnails = [...thumbnailCache.values()];
