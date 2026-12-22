@@ -382,6 +382,25 @@ export class CargoLoadTypeViewModel {
 	}
 }
 
+export class RailcarModelPreviewModel {
+	id: string;
+	count: number;
+	name: string;
+	uicIdentifier: string;
+	lastCaptures: string;
+
+	private static $build(raw) {
+		const item = new RailcarModelPreviewModel();
+		raw.id === undefined || (item.id = raw.id === null ? null : `${raw.id}`)
+		raw.count === undefined || (item.count = raw.count === null ? null : +raw.count)
+		raw.name === undefined || (item.name = raw.name === null ? null : `${raw.name}`)
+		raw.uicIdentifier === undefined || (item.uicIdentifier = raw.uicIdentifier === null ? null : `${raw.uicIdentifier}`)
+		raw.lastCaptures === undefined || (item.lastCaptures = raw.lastCaptures === null ? null : `${raw.lastCaptures}`)
+		
+		return item;
+	}
+}
+
 export class UicIdentifierClassViewModel {
 	code: string;
 	name: string;
@@ -1974,6 +1993,27 @@ export class MaintenanceService {
 }
 
 export class RailcarModelService {
+	async getModels(): Promise<Array<RailcarModelPreviewModel>> {
+		const $data = new FormData();
+		
+
+		return await fetch(Service.toURL("Rhd3g0b2h0MWRmYWdoemI4ejdvazppZj"), {
+			method: "post",
+			credentials: "include",
+			body: $data
+		}).then(res => res.json()).then(r => {
+			if ("data" in r) {
+				const d = r.data;
+
+				return d.map(d => d === null ? null : RailcarModelPreviewModel["$build"](d));
+			} else if ("aborted" in r) {
+				throw new Error("request aborted by server");
+			} else if ("error" in r) {
+				throw new Error(r.error);
+			}
+		});
+	}
+
 	async getModel(tag: string): Promise<RailcarModelViewModel> {
 		const $data = new FormData();
 		$data.append("1wbmJxdmkzanZsbzV4YWEwa34ydDs2c2", Service.stringify(tag))

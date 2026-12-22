@@ -14,9 +14,9 @@ import { registerGraffitiStyle } from "./register-graffiti/index.style";
 import { trainLabelStyle } from "../../shared/train-label/index.style";
 import { couplerStyle } from "./coupler/index.style";
 import { comissionRailcarStyle } from "./comission/index.style";
-import { cargoLength, cargoOffset } from "../../model/index.style";
 import { tractionStyle } from "./traction/index.style";
 import { layoutStyle } from "../../shared/layout/index.style";
+import { cargoLength, cargoOffset } from "../../model/model/index.style";
 
 const timeDayLength = rem(6);
 

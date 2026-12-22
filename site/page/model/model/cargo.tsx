@@ -1,8 +1,8 @@
 import { Component } from "@acryps/page";
-import { CargoLoadTypeViewModel, CargoSlotViewModel, RailcarDirection, RailcarModelViewModel } from "../managed/services";
+import { CargoLoadTypeViewModel, CargoSlotViewModel, RailcarDirection, RailcarModelViewModel } from "../../managed/services";
 import { percentage } from "@acryps/style";
 import { cargoLength, cargoOffset } from "./index.style";
-import { forwardIcon, reverseIcon } from "../.built/icons";
+import { forwardIcon, reverseIcon } from "../../.built/icons";
 
 export class RailcarModelCargoComponent extends Component {
 	overlappingLoadTypes = new Map<string, CargoLoadTypeViewModel[]>();

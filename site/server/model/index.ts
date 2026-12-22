@@ -3,12 +3,19 @@ import { DbContext, UicIdentifierIndexLetter } from "../managed/database";
 import { RailcarModelSummaryModel, RailcarModelViewModel } from "../railcar/model";
 import { RailcarSummaryModel } from "../railcar/railcar";
 import { UicIdentifierClassViewModel, UicIdentifierIndexLetterViewModel } from "./uic-identifier";
+import { RailcarModelPreviewModel } from "./preview";
 
 export class RailcarModelService extends Service {
 	constructor(
 		private database: DbContext
 	) {
 		super();
+	}
+
+	async getModels() {
+		return RailcarModelPreviewModel.from(
+			this.database.views.railcarModelPreview
+		);
 	}
 
 	async getModel(tag: string) {

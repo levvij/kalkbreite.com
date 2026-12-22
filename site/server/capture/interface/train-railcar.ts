@@ -26,7 +26,7 @@ export const registerTrainRailcarCaptureInterface = (server: ManagedServer, data
 		if (cached) {
 			response.set({
 				'content-type': 'image/jpeg',
-				'cache-control': 'public, max-age=31536000, immutable',
+				'cache-control': 'public, max-age=0, must-revalidate',
 				'etag': cacheId
 			});
 

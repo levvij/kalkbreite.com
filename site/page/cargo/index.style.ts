@@ -5,9 +5,9 @@ import { collection, collectionItem } from "../shared/collection";
 import { cargoHeight, cargoLoadColor, cargoLoadLogoColor } from "../railcar/railcar/index.style";
 import { cargoLoadIdentifierFont } from "../assets/font";
 import { clickable } from "../shared/interaction";
-import { cargoOffset } from "../model/index.style";
 import { cargoLoadIdentifierStyle } from "../shared/cargo-load-identifier/index.style";
 import { loadStyle } from "./load/index.style";
+import { cargoOffset } from "../model/model/index.style";
 
 export const cargoStyle = () => child('ui-cargo') (
 	boxed(),
